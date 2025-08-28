@@ -1,0 +1,21 @@
+nohup: ignoring input
+10.230.131.1 - - [28/Aug/2025 04:43:13] "GET / HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:43:13] "GET /assets/index-Bzz7phdj.js HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:43:13] "GET /assets/index-CtoPWSke.css HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:43:13] "GET /favicon.ico HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:44:01] "GET / HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:44:01] "GET /assets/index-C7zpAWSw.js HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:44:01] "GET /assets/index-CgrP4xXW.css HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:44:49] "HEAD / HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:44:49] "GET / HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:45:12] "GET / HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:45:12] "GET /assets/index-C7zpAWSw.js HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:45:12] "GET /assets/index-CgrP4xXW.css HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:45:12] "GET /favicon.ico HTTP/1.1" 200 -
+10.230.131.1 - - [28/Aug/2025 04:50:09] code 404, message File not found
+10.230.131.1 - - [28/Aug/2025 04:50:09] "GET /dashboard HTTP/1.1" 404 -
+10.230.131.1 - - [28/Aug/2025 04:50:14] code 404, message File not found
+10.230.131.1 - - [28/Aug/2025 04:50:14] "GET /dashboard HTTP/1.1" 404 -
+10.230.131.1 - - [28/Aug/2025 04:50:18] "GET / HTTP/1.1" 304 -
+10.230.131.1 - - [28/Aug/2025 04:50:18] "GET /assets/index-C7zpAWSw.js HTTP/1.1" 304 -
+10.230.131.1 - - [28/Aug/2025 04:50:18] "GET /assets/index-CgrP4xXW.css HTTP/1.1" 304 -
