@@ -1,182 +1,163 @@
 import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { NavLink, useLocation } from 'react-router-dom';
+import { cn } from '../../lib/utils';
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from '../ui/accordion';
 import {
   LayoutDashboard,
   Wrench,
-  Calendar,
+  ChevronDown,
+  ChevronRight,
   Settings,
-  BarChart3,
+  Archive,
+  Calendar,
   Users,
-  Package,
-  FileText,
-  AlertTriangle,
-  Cog,
-  Building,
-  UserCheck,
-  Workflow,
-  DollarSign,
-  TrendingUp,
-  Activity,
   ShoppingCart,
-  Zap,
-  HardHat,
-  Briefcase,
-  ClipboardList,
-  MapPin
+  BarChart3,
+  Database,
 } from 'lucide-react';
-import { cn } from '@/lib/utils';
 
-const menuItems = [
+const navigationItems = [
   {
-    title: 'Dashboard',
-    icon: LayoutDashboard,
+    name: 'Dashboard',
     href: '/dashboard',
+    icon: LayoutDashboard,
   },
   {
-    title: 'Maintenance',
+    name: 'Maintenance',
     icon: Wrench,
-    children: [
-      { title: 'Preventive', href: '/maintenance/preventive' },
-      { title: 'Corrective', href: '/maintenance/corrective' },
-      { title: 'Intervention Requests', href: '/maintenance/requests' },
+    subItems: [
+      { name: 'Preventive', href: '/maintenance-plans' },
+      { name: 'Corrective', href: '/work-orders' },
+      { name: 'Intervention Requests', href: '/intervention-requests' },
     ],
   },
   {
-    title: 'Equipment',
-    icon: Package,
-    children: [
-      { title: 'Equipment List', href: '/equipment' },
-      { title: 'Categories', href: '/equipment/categories' },
-      { title: 'Organs', href: '/equipment/organs' },
-      { title: 'Locations', href: '/equipment/locations' },
+    name: 'Equipment',
+    icon: Archive,
+    subItems: [
+      { name: 'Equipment List', href: '/equipment' },
+      { name: 'Categories', href: '/settings/categories' },
+      // Organs and Locations would be added here once their pages are created
     ],
   },
   {
-    title: 'Planning',
+    name: 'Planning',
     icon: Calendar,
-    children: [
-      { title: 'Calendar', href: '/planning/calendar' },
-      { title: 'Schedule', href: '/planning/schedule' },
+    subItems: [
+      { name: 'Calendar', href: '/planning' },
+      // Schedule page would be added here
     ],
   },
   {
-    title: 'Resources',
+    name: 'Resources',
     icon: Users,
-    children: [
-      { title: 'Teams', href: '/resources/teams' },
-      { title: 'Staff', href: '/resources/staff' },
-      { title: 'Subcontractors', href: '/resources/subcontractors' },
-      { title: 'Workstations', href: '/resources/workstations' },
+    subItems: [
+      { name: 'Teams', href: '/teams' },
+      { name: 'Staff', href: '/employees' },
+      { name: 'Subcontractors', href: '/settings/subcontractors' },
+      { name: 'Workstations', href: '/settings/work-centers' },
     ],
   },
   {
-    title: 'Stock',
-    icon: ShoppingCart,
-    children: [
-      { title: 'Spare Parts', href: '/stock/spare-parts' },
-      { title: 'Stock Movements', href: '/stock/movements' },
-      { title: 'Out of Stock', href: '/stock/rupture' },
+    name: 'Reports',
+    icon: BarChart3,
+    subItems: [
+        { name: 'Interventions', href: '/reports' },
+        { name: 'Statistics & KPIs', href: '/statistics' },
     ],
   },
   {
-    title: 'Reports',
-    icon: FileText,
-    children: [
-      { title: 'Interventions', href: '/reports/interventions' },
-      { title: 'Costs', href: '/reports/costs' },
-      { title: 'Statistics', href: '/reports/statistics' },
-      { title: 'KPIs', href: '/reports/kpis' },
-    ],
-  },
-  {
-    title: 'Master Data',
-    icon: Settings,
-    children: [
-      { title: 'Breakdown Causes', href: '/master-data/breakdown-causes' },
-      { title: 'Triggers', href: '/master-data/triggers' },
-      { title: 'Workflows', href: '/master-data/workflows' },
-      { title: 'Projects', href: '/master-data/projects' },
-      { title: 'Budgets', href: '/master-data/budgets' },
+    name: 'Master Data',
+    icon: Database,
+    subItems: [
+        { name: 'Breakdown Causes', href: '/settings/breakdown-causes' },
+        { name: 'Triggers', href: '/settings/triggers' },
+        { name: 'Workflows', href: '/settings/workflows' },
+        { name: 'Budgets', href: '/budgets' },
     ],
   },
 ];
 
-const SidebarItem = ({ item, level = 0 }) => {
+const Sidebar = () => {
   const location = useLocation();
-  const [isOpen, setIsOpen] = React.useState(false);
-  
-  const isActive = item.href ? location.pathname === item.href : false;
-  const hasActiveChild = item.children?.some(child => location.pathname === child.href);
-  
-  React.useEffect(() => {
-    if (hasActiveChild) {
-      setIsOpen(true);
-    }
-  }, [hasActiveChild]);
 
-  if (item.children) {
-    return (
-      <div>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className={cn(
-            'w-full flex items-center justify-between px-3 py-2 text-sm font-medium rounded-md transition-colors',
-            'hover:bg-accent hover:text-accent-foreground',
-            hasActiveChild && 'bg-accent text-accent-foreground',
-            level > 0 && 'ml-4'
-          )}
-        >
-          <div className="flex items-center">
-            <item.icon className="mr-2 h-4 w-4" />
-            {item.title}
-          </div>
-          <div className={cn('transition-transform', isOpen && 'rotate-90')}>
-            ▶
-          </div>
-        </button>
-        {isOpen && (
-          <div className="mt-1 space-y-1">
-            {item.children.map((child, index) => (
-              <SidebarItem key={index} item={child} level={level + 1} />
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
+  const isSubItemActive = (subItems) => {
+    return subItems.some(item => location.pathname.startsWith(item.href));
+  };
 
   return (
-    <Link
-      to={item.href}
-      className={cn(
-        'flex items-center px-3 py-2 text-sm font-medium rounded-md transition-colors',
-        'hover:bg-accent hover:text-accent-foreground',
-        isActive && 'bg-primary text-primary-foreground',
-        level > 0 && 'ml-6'
-      )}
-    >
-      {item.icon && <item.icon className="mr-2 h-4 w-4" />}
-      {item.title}
-    </Link>
-  );
-};
-
-export const Sidebar = ({ className }) => {
-  return (
-    <div className={cn('pb-12 w-64', className)}>
-      <div className="space-y-4 py-4">
-        <div className="px-3 py-2">
-          <h2 className="mb-2 px-4 text-lg font-semibold tracking-tight">
-            Maintenance System
-          </h2>
-          <div className="space-y-1">
-            {menuItems.map((item, index) => (
-              <SidebarItem key={index} item={item} />
-            ))}
-          </div>
+    <div className="bg-white border-r border-gray-200 flex flex-col w-64 h-screen">
+      {/* Header */}
+      <div className="flex items-center p-4 border-b border-gray-200">
+        <div className="w-8 h-8 bg-primary rounded-lg flex items-center justify-center mr-3">
+          <Settings className="h-5 w-5 text-primary-foreground" />
         </div>
+        <span className="font-bold text-lg text-gray-900">Maintenance System</span>
       </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+        <Accordion type="multiple" className="w-full">
+          {navigationItems.map((item, index) =>
+            item.subItems ? (
+              <AccordionItem value={`item-${index}`} key={item.name} className="border-b-0">
+                <AccordionTrigger
+                  className={cn(
+                    "flex items-center w-full p-2 rounded-lg text-sm font-medium hover:bg-gray-100 hover:no-underline",
+                    isSubItemActive(item.subItems) && "text-primary"
+                  )}
+                >
+                  <div className="flex items-center">
+                    <item.icon className="h-5 w-5 mr-3" />
+                    {item.name}
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pl-6 pt-2 pb-0">
+                  <div className="flex flex-col space-y-2">
+                    {item.subItems.map((subItem) => (
+                      <NavLink
+                        key={subItem.name}
+                        to={subItem.href}
+                        className={({ isActive }) =>
+                          cn(
+                            "block p-2 rounded-md text-sm hover:bg-gray-100",
+                            isActive ? "bg-gray-200 font-semibold" : "text-gray-700"
+                          )
+                        }
+                      >
+                        {subItem.name}
+                      </NavLink>
+                    ))}
+                  </div>
+                </AccordionContent>
+              </AccordionItem>
+            ) : (
+              <NavLink
+                key={item.name}
+                to={item.href}
+                className={({ isActive }) =>
+                  cn(
+                    "flex items-center p-2 rounded-lg text-sm font-medium",
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : "text-gray-700 hover:bg-gray-100"
+                  )
+                }
+              >
+                <item.icon className="h-5 w-5 mr-3" />
+                {item.name}
+              </NavLink>
+            )
+          )}
+        </Accordion>
+      </nav>
     </div>
   );
 };
 
+export default Sidebar;

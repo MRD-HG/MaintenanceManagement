@@ -1,68 +1,228 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
-import { apiService } from '../lib/api';
+import React, { createContext, useContext, useReducer, useEffect } from 'react';
+import { authAPI, setAuthTokens, getAuthToken } from '../lib/api';
+import { getErrorMessage } from '../lib/utils';
 
-const AuthContext = createContext();
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
+// Initial state
+const initialState = {
+  user: null,
+  isAuthenticated: false,
+  isLoading: true,
+  error: null,
 };
 
-export const AuthProvider = ({ children }) => {
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(true);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+// Action types
+const AUTH_ACTIONS = {
+  LOGIN_START: 'LOGIN_START',
+  LOGIN_SUCCESS: 'LOGIN_SUCCESS',
+  LOGIN_FAILURE: 'LOGIN_FAILURE',
+  LOGOUT: 'LOGOUT',
+  SET_USER: 'SET_USER',
+  SET_LOADING: 'SET_LOADING',
+  CLEAR_ERROR: 'CLEAR_ERROR',
+};
 
+// Reducer
+const authReducer = (state, action) => {
+  switch (action.type) {
+    case AUTH_ACTIONS.LOGIN_START:
+      return {
+        ...state,
+        isLoading: true,
+        error: null,
+      };
+    case AUTH_ACTIONS.LOGIN_SUCCESS:
+      return {
+        ...state,
+        user: action.payload.user,
+        isAuthenticated: true,
+        isLoading: false,
+        error: null,
+      };
+    case AUTH_ACTIONS.LOGIN_FAILURE:
+      return {
+        ...state,
+        user: null,
+        isAuthenticated: false,
+        isLoading: false,
+        error: action.payload,
+      };
+    case AUTH_ACTIONS.LOGOUT:
+      return {
+        ...state,
+        user: null,
+        isAuthenticated: false,
+        isLoading: false,
+        error: null,
+      };
+    case AUTH_ACTIONS.SET_USER:
+      return {
+        ...state,
+        user: action.payload,
+        isAuthenticated: !!action.payload,
+        isLoading: false,
+      };
+    case AUTH_ACTIONS.SET_LOADING:
+      return {
+        ...state,
+        isLoading: action.payload,
+      };
+    case AUTH_ACTIONS.CLEAR_ERROR:
+      return {
+        ...state,
+        error: null,
+      };
+    default:
+      return state;
+  }
+};
+
+// Create context
+const AuthContext = createContext();
+
+// Provider component
+export const AuthProvider = ({ children }) => {
+  const [state, dispatch] = useReducer(authReducer, initialState);
+
+  // Check for existing token on mount
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    if (token) {
-      apiService.setToken(token);
-      fetchProfile();
-    } else {
-      setLoading(false);
-    }
+    const checkAuthStatus = async () => {
+      const token = getAuthToken();
+      
+      if (token) {
+        try {
+          const response = await authAPI.getCurrentUser();
+          dispatch({
+            type: AUTH_ACTIONS.SET_USER,
+            payload: response.data.data || response.data,
+          });
+        } catch (error) {
+          console.error('Error checking auth status:', error);
+          setAuthTokens(null, null);
+          dispatch({ type: AUTH_ACTIONS.LOGOUT });
+        }
+      } else {
+        dispatch({ type: AUTH_ACTIONS.SET_LOADING, payload: false });
+      }
+    };
+
+    checkAuthStatus();
   }, []);
 
-  const fetchProfile = async () => {
-    try {
-      const profile = await apiService.getProfile();
-      setUser(profile);
-      setIsAuthenticated(true);
-    } catch (error) {
-      console.error('Failed to fetch profile:', error);
-      localStorage.removeItem('token');
-      apiService.setToken(null);
-    } finally {
-      setLoading(false);
-    }
-  };
+  // Login function
+  const login = async (credentials) => {
+    dispatch({ type: AUTH_ACTIONS.LOGIN_START });
 
-  const login = async ( username, password) => {
     try {
-      const response = await apiService.login(username, password);
-      setUser(response.user);
-      setIsAuthenticated(true);
+      const response = await authAPI.login(credentials);
+      const { token, refreshToken, user } = response.data.data;
+
+      setAuthTokens(token, refreshToken);
+      
+      dispatch({
+        type: AUTH_ACTIONS.LOGIN_SUCCESS,
+        payload: { user },
+      });
+
       return { success: true };
     } catch (error) {
-      return { success: false, error: error.message };
+      const errorMessage = getErrorMessage(error);
+      dispatch({
+        type: AUTH_ACTIONS.LOGIN_FAILURE,
+        payload: errorMessage,
+      });
+      return { success: false, error: errorMessage };
     }
   };
 
-  const logout = () => {
-    apiService.logout();
-    setUser(null);
-    setIsAuthenticated(false);
+  // Register function
+  const register = async (userData) => {
+    dispatch({ type: AUTH_ACTIONS.LOGIN_START });
+
+    try {
+      const response = await authAPI.register(userData);
+      const { token, refreshToken, user } = response.data.data;
+
+      setAuthTokens(token, refreshToken);
+      
+      dispatch({
+        type: AUTH_ACTIONS.LOGIN_SUCCESS,
+        payload: { user },
+      });
+
+      return { success: true };
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      dispatch({
+        type: AUTH_ACTIONS.LOGIN_FAILURE,
+        payload: errorMessage,
+      });
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Logout function
+  const logout = async () => {
+    try {
+      const token = getAuthToken();
+      if (token) {
+        await authAPI.logout(token);
+      }
+    } catch (error) {
+      console.error('Error during logout:', error);
+    } finally {
+      setAuthTokens(null, null);
+      dispatch({ type: AUTH_ACTIONS.LOGOUT });
+    }
+  };
+
+  // Change password function
+  const changePassword = async (passwordData) => {
+    try {
+      await authAPI.changePassword(passwordData);
+      return { success: true };
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Reset password function
+  const resetPassword = async (resetData) => {
+    try {
+      await authAPI.resetPassword(resetData);
+      return { success: true };
+    } catch (error) {
+      const errorMessage = getErrorMessage(error);
+      return { success: false, error: errorMessage };
+    }
+  };
+
+  // Clear error function
+  const clearError = () => {
+    dispatch({ type: AUTH_ACTIONS.CLEAR_ERROR });
+  };
+
+  // Check if user has specific role
+  const hasRole = (role) => {
+    return state.user?.roles?.includes(role) || false;
+  };
+
+  // Check if user has any of the specified roles
+  const hasAnyRole = (roles) => {
+    if (!state.user?.roles) return false;
+    return roles.some(role => state.user.roles.includes(role));
   };
 
   const value = {
-    user,
-    loading,
-    isAuthenticated,
+    ...state,
     login,
+    register,
     logout,
+    changePassword,
+    resetPassword,
+    clearError,
+    hasRole,
+    hasAnyRole,
   };
 
   return (
@@ -71,4 +231,15 @@ export const AuthProvider = ({ children }) => {
     </AuthContext.Provider>
   );
 };
+
+// Custom hook to use auth context
+export const useAuth = () => {
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
+};
+
+export default AuthContext;
 
